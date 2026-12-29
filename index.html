@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VerveFit — Online Clothing Store with Virtual Size Guide</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <!-- Hero -->
+    <section class="hero" aria-label="Featured collection and Virtual Size Guide">
+      <div class="hero-content">
+        <span class="eyebrow">● Virtual Fit Studio · Autumn / Winter</span>
+        <h1>Find your <em>exact fit</em> before you buy.</h1>
+        <p>
+          Timeless, sustainably tailored clothing paired with a privacy-first Virtual Size Guide. Enter your measurements once and see personalized size recommendations on every garment.
+        </p>
+        <div class="hero-actions">
+          <a href="size-guide.html" class="btn btn-primary btn-lg">Try Virtual Size Guide →</a>
+          <a href="shop.html" class="btn btn-secondary btn-lg">Shop Collection</a>
+        </div>
+        <div class="hero-trust">
+          <div class="hero-stat"><strong>94%</strong><span>First-order fit accuracy</span></div>
+          <div class="hero-stat"><strong>60 sec</strong><span>One-time body profile</span></div>
+          <div class="hero-stat"><strong>30 Days</strong><span>Free size exchanges</span></div>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="assets/img/hero-banner.png" alt="Curated VerveFit neutral clothing collection on minimalist rack">
+        <div class="hero-floating-card">
+          <div class="fit-ring"><div class="fit-ring-inner" id="hero-fit-pct">95%</div></div>
+          <div>
+            <div class="text-xs text-muted fw-600" style="text-transform:uppercase;letter-spacing:.05em;">Active Body Profile</div>
+            <div class="fw-700" id="hero-fit-label">Recommended: Size M</div>
+            <a href="body-profile.html" class="text-xs fw-600 text-accent">Edit measurements →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Categories -->
+    <section class="section-tight" aria-label="Shop by category">
+      <div class="flex items-center justify-between gap-4" style="flex-wrap:wrap;">
+        <div class="chip-row">
+          <a href="shop.html" class="chip active">All Garments</a>
+          <a href="shop.html?cat=tops" class="chip">Tops &amp; Shirts</a>
+          <a href="shop.html?cat=outerwear" class="chip">Outerwear &amp; Blazers</a>
+          <a href="shop.html?cat=knitwear" class="chip">Knitwear</a>
+          <a href="shop.html?cat=bottoms" class="chip">Tailored Trousers</a>
+          <a href="shop.html?cat=dresses" class="chip">Wrap Dresses</a><a href="shop.html?cat=activewear" class="chip">Activewear</a>
+        </div>
+        <a href="size-guide.html" class="text-sm fw-600 text-accent">Not sure of your size? Launch Virtual Fit Calculator →</a>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section-tight" aria-label="Featured bestsellers">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Matched to your profile</span>
+          <h2 class="section-title">Curated Essentials</h2>
+          <p class="section-subtitle">Every piece shows your live recommended size and match confidence based on your saved body measurements.</p>
+        </div>
+        <a href="shop.html" class="btn btn-secondary">View All 24 Pieces →</a>
+      </div>
+      <div class="product-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- Virtual Size Guide Feature Banner -->
+    <section class="section" aria-label="Virtual Size Guide spotlight">
+      <div class="promo-split">
+        <div>
+          <span class="eyebrow" style="color:#A8DFBE;">Interactive Fit Engine</span>
+          <h2>Stop guessing between S, M, and L.</h2>
+          <p>
+            Adjust sliders for height, weight, chest, waist, hips, and shoulder width. Our live body silhouette updates instantly, compares garment-specific ease, and warns you whenever a jacket runs slim.
+          </p>
+          <div class="flex gap-3" style="flex-wrap:wrap;">
+            <a href="size-guide.html" class="btn btn-light btn-lg">Open Virtual Size Guide</a>
+            <a href="body-profile.html" class="btn btn-lg" style="border-color:rgba(255,255,255,0.45);color:#fff;">Manage Body Profiles</a>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.96);border-radius:18px;padding:18px;color:var(--ink);display:flex;align-items:center;gap:16px;">
+          <div id="promo-silhouette" style="width:130px;flex-shrink:0;"></div>
+          <div>
+            <span class="pill pill-fit mb-2">Live Preview</span>
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;" id="promo-size">Size M</div>
+            <div class="text-sm text-secondary mb-3" id="promo-desc">95% match for Regular fit tops</div>
+            <div class="text-xs text-muted">Private &amp; stored only in your browser. Supports cm/in &amp; kg/lb.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section-tight" aria-label="How Virtual Sizing works">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Simple 3-step flow</span>
+          <h2 class="section-title">How VerveFit Eliminates Size Anxiety</h2>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Measure Once, Shop Anywhere</h3>
+          <p>Enter chest, waist, hips, shoulder, height, and weight in cm or inches using intuitive sliders with instant visual feedback.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>See Fit Ease Before Adding</h3>
+          <p>Every product page displays a tight-to-loose ease meter tailored to that garment’s exact fabric drape and cut.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Checkout With Confidence</h3>
+          <p>Our cart gently warns you if you choose a different size than recommended, backed by free 30-day size exchanges.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("home");
+
+    const prof = VerveFitStore.getActiveProfile();
+    const rec = VerveFitSizing.recommend(prof, "tops");
+
+    document.getElementById("hero-fit-pct").textContent = rec.confidence + "%";
+    document.getElementById("hero-fit-label").textContent = "Recommended: Size " + rec.size;
+    document.getElementById("promo-size").textContent = "Size " + rec.size;
+    document.getElementById("promo-desc").textContent = `${rec.confidence}% match for ${prof.fitPref || "regular"} fit tops`;
+    document.getElementById("promo-silhouette").innerHTML = VerveFitSizing.renderSilhouetteSVG(prof, { unit: VerveFitStore.getState().prefs.unit });
+
+    const grid = document.getElementById("featured-grid");
+    const featured = window.VERVE_DATA.products.filter(p => p.featured);
+    grid.innerHTML = featured.map(VerveFitUI.productCardHTML).join("");
+    VerveFitUI.bindCardEvents(grid);
+  </script>
+</body>
+</html>

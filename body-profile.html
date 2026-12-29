@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Body Profiles — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Body Profiles</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:24px;">
+      <div>
+        <span class="eyebrow">Personalized Sizing</span>
+        <h1 class="section-title">Saved Body Profiles</h1>
+        <p class="section-subtitle">Keep measurements for yourself, family, or gift shopping. Switch active profiles anytime to recalculate sizes across the entire store.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="new-profile-btn">+ Add New Profile</button>
+    </div>
+
+    <div class="two-col" id="profiles-grid" style="align-items:stretch;"></div>
+
+    <!-- Fit History / Summary -->
+    <section class="section" aria-label="Size summary across garment categories">
+      <div class="card">
+        <div class="flex items-center justify-between gap-4 mb-4" style="flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-family:var(--font-display);font-size:1.4rem;" id="summary-heading">Your Size Matrix</h2>
+            <p class="text-sm text-secondary" style="margin:4px 0 0;">Live recommendations computed for the currently active profile.</p>
+          </div>
+          <a href="size-guide.html" class="btn btn-soft btn-sm">Open Interactive Size Guide →</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="matrix-table"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Edit Profile Modal -->
+  <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-label="Edit body profile">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modal-title">Add Body Profile</h3>
+        <button type="button" class="icon-btn" id="close-modal-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="profile-form" novalidate>
+        <input type="hidden" id="pf-id">
+        <div class="field" id="f-name">
+          <label for="pf-name">Profile Name</label>
+          <input type="text" id="pf-name" class="input" placeholder="e.g. My Everyday Profile" required>
+          <span class="error-msg">Please enter a profile name.</span>
+        </div>
+        <div class="two-col" style="gap:14px;">
+          <div class="field"><label for="pf-height">Height (cm)</label><input type="number" id="pf-height" class="input" min="140" max="210" required></div>
+          <div class="field"><label for="pf-weight">Weight (kg)</label><input type="number" id="pf-weight" class="input" min="38" max="140" required></div>
+          <div class="field"><label for="pf-chest">Chest / Bust (cm)</label><input type="number" id="pf-chest" class="input" min="72" max="138" step="0.5" required></div>
+          <div class="field"><label for="pf-waist">Waist (cm)</label><input type="number" id="pf-waist" class="input" min="54" max="124" step="0.5" required></div>
+          <div class="field"><label for="pf-hip">Hips (cm)</label><input type="number" id="pf-hip" class="input" min="78" max="142" step="0.5" required></div>
+          <div class="field"><label for="pf-shoulder">Shoulder (cm)</label><input type="number" id="pf-shoulder" class="input" min="34" max="58" step="0.5" required></div>
+        </div>
+        <div class="two-col" style="gap:14px;">
+          <div class="field">
+            <label for="pf-shape">Body Shape</label>
+            <select id="pf-shape" class="input">
+              <option value="straight">Straight</option>
+              <option value="athletic">Athletic</option>
+              <option value="hourglass">Hourglass</option>
+              <option value="pear">Pear</option>
+              <option value="broad">Broad Shoulders</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-pref">Fit Preference</label>
+            <select id="pf-pref" class="input">
+              <option value="snug">Snug / Tailored</option>
+              <option value="regular">Regular / Balanced</option>
+              <option value="relaxed">Relaxed / Oversized</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-3">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Save Profile</button>
+          <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal (Error Prevention) -->
+  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-label="Confirm delete profile">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="modal-head">
+        <h3>Delete Profile?</h3>
+        <button type="button" class="icon-btn" id="close-del-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="text-secondary text-sm" id="del-msg">Are you sure you want to remove this saved body profile? This action cannot be undone.</p>
+      <div class="flex gap-3 mt-4">
+        <button type="button" class="btn btn-danger" id="confirm-del-btn" style="flex:1;">Delete Profile</button>
+        <button type="button" class="btn btn-secondary" id="cancel-del-btn">Keep Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("body-profile");
+
+    const modal = document.getElementById("profile-modal");
+    const delModal = document.getElementById("delete-modal");
+    let pendingDeleteId = null;
+
+    function openModal(prof) {
+      document.getElementById("modal-title").textContent = prof ? "Edit Body Profile" : "Add Body Profile";
+      document.getElementById("pf-id").value = prof ? prof.id : "prof-" + Date.now();
+      document.getElementById("pf-name").value = prof ? prof.name : "";
+      document.getElementById("pf-height").value = prof ? prof.height : 172;
+      document.getElementById("pf-weight").value = prof ? prof.weight : 68;
+      document.getElementById("pf-chest").value = prof ? prof.chest : 95;
+      document.getElementById("pf-waist").value = prof ? prof.waist : 79;
+      document.getElementById("pf-hip").value = prof ? prof.hip : 101;
+      document.getElementById("pf-shoulder").value = prof ? prof.shoulder : 44;
+      document.getElementById("pf-shape").value = prof ? prof.bodyShape : "straight";
+      document.getElementById("pf-pref").value = prof ? prof.fitPref : "regular";
+      modal.classList.add("open");
+    }
+
+    function render() {
+      const state = VerveFitStore.getState();
+      const unit = state.prefs.unit || "cm";
+      const active = VerveFitStore.getActiveProfile();
+      const grid = document.getElementById("profiles-grid");
+
+      grid.innerHTML = state.profiles.map(p => {
+        const isActive = p.id === active.id;
+        const rTop = VerveFitSizing.recommend(p, "tops");
+        const rBot = VerveFitSizing.recommend(p, "bottoms");
+        return `
+          <article class="card" style="display:flex;flex-direction:column;gap:14px;border:${isActive ? '2px solid var(--accent)' : '1px solid var(--border)'};">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 style="margin:0;font-size:1.18rem;">${p.name}</h2>
+                  ${isActive ? '<span class="pill pill-fit">● Active</span>' : '<span class="pill pill-neutral">' + (p.role || 'Saved') + '</span>'}
+                </div>
+                <span class="text-xs text-muted">Updated ${p.updatedAt || "today"} · ${p.bodyShape} shape · ${p.fitPref} fit</span>
+              </div>
+              <div class="fit-ring" style="background:conic-gradient(var(--accent) 0% ${rTop.confidence}%, #DCE5DF ${rTop.confidence}% 100%);">
+                <div class="fit-ring-inner">${rTop.size}</div>
+              </div>
+            </div>
+
+            <div class="flex gap-4 items-center" style="flex-wrap:wrap;">
+              <div style="width:110px;flex-shrink:0;">${VerveFitSizing.renderSilhouetteSVG(p, { unit })}</div>
+              <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.86rem;">
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Height</span><div class="fw-700">${VerveFitSizing.formatMeasure(p.height, unit)}</div></div>
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Weight</span><div class="fw-700">${VerveFitSizing.formatWeight(p.weight, unit)}</div></div>
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Chest</span><div class="fw-700">${VerveFitSizing.formatMeasure(p.chest, unit)}</div></div>
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Waist</span><div class="fw-700">${VerveFitSizing.formatMeasure(p.waist, unit)}</div></div>
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Hips</span><div class="fw-700">${VerveFitSizing.formatMeasure(p.hip, unit)}</div></div>
+                <div class="card-subtle" style="padding:10px 12px;"><span class="text-xs text-muted">Top / Bottom</span><div class="fw-700 text-accent">${rTop.size} / ${rBot.size}</div></div>
+              </div>
+            </div>
+
+            <div class="flex gap-2 mt-2" style="margin-top:auto;flex-wrap:wrap;">
+              ${!isActive ? `<button type="button" class="btn btn-primary btn-sm" data-activate="${p.id}">Set Active</button>` : `<a href="size-guide.html" class="btn btn-soft btn-sm">Adjust in Size Guide</a>`}
+              <button type="button" class="btn btn-secondary btn-sm" data-edit="${p.id}">Edit</button>
+              ${state.profiles.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" data-del="${p.id}">Delete</button>` : ''}
+            </div>
+          </article>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-activate]").forEach(b => {
+        b.onclick = () => {
+          VerveFitStore.setActiveProfile(b.dataset.activate);
+          VerveFitUI.renderHeader("body-profile");
+          VerveFitUI.showToast("Active body profile switched. Recommendations updated.");
+          render();
+        };
+      });
+      grid.querySelectorAll("[data-edit]").forEach(b => {
+        b.onclick = () => {
+          const p = state.profiles.find(x => x.id === b.dataset.edit);
+          openModal(p);
+        };
+      });
+      grid.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = () => {
+          pendingDeleteId = b.dataset.del;
+          const p = state.profiles.find(x => x.id === pendingDeleteId);
+          document.getElementById("del-msg").textContent = `Are you sure you want to remove “${p.name}”? You can always add it back later.`;
+          delModal.classList.add("open");
+        };
+      });
+
+      // Size Matrix table for active profile
+      document.getElementById("summary-heading").textContent = `Size Matrix — ${active.name}`;
+      const cats = [
+        { key: "tops", name: "Shirts, Tees & Knitwear" },
+        { key: "outerwear", name: "Blazers, Coats & Jackets" },
+        { key: "bottoms", name: "Trousers & Tailored Pants" },
+        { key: "dresses", name: "Wrap & Midi Dresses" }
+      ];
+      document.getElementById("matrix-table").innerHTML = `
+        <thead><tr><th>Garment Category</th><th>Recommended Size</th><th>Confidence</th><th>Alternative Size</th><th>Key Measurement Driver</th></tr></thead>
+        <tbody>
+          ${cats.map(c => {
+            const r = VerveFitSizing.recommend(active, c.key);
+            return `<tr>
+              <td class="fw-600">${c.name}</td>
+              <td><span class="pill pill-fit">Size ${r.size}</span></td>
+              <td class="fw-700 text-accent">${r.confidence}%</td>
+              <td>${r.altSize ? 'Size ' + r.altSize : '—'}</td>
+              <td class="text-secondary text-sm">${r.reason}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>`;
+    }
+
+    document.getElementById("new-profile-btn").onclick = () => openModal(null);
+    document.getElementById("close-modal-btn").onclick = () => modal.classList.remove("open");
+    document.getElementById("cancel-modal-btn").onclick = () => modal.classList.remove("open");
+    document.getElementById("close-del-btn").onclick = () => delModal.classList.remove("open");
+    document.getElementById("cancel-del-btn").onclick = () => delModal.classList.remove("open");
+
+    document.getElementById("confirm-del-btn").onclick = () => {
+      if (pendingDeleteId) {
+        VerveFitStore.deleteProfile(pendingDeleteId);
+        pendingDeleteId = null;
+        delModal.classList.remove("open");
+        VerveFitUI.renderHeader("body-profile");
+        VerveFitUI.showToast("Body profile removed.");
+        render();
+      }
+    };
+
+    document.getElementById("profile-form").onsubmit = (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById("pf-name").value.trim();
+      const nameField = document.getElementById("f-name");
+      if (!nameVal) {
+        nameField.classList.add("has-error");
+        return;
+      }
+      nameField.classList.remove("has-error");
+      VerveFitStore.saveProfile({
+        id: document.getElementById("pf-id").value,
+        name: nameVal,
+        role: "Saved",
+        unit: VerveFitStore.getState().prefs.unit || "cm",
+        height: Number(document.getElementById("pf-height").value) || 172,
+        weight: Number(document.getElementById("pf-weight").value) || 68,
+        chest: Number(document.getElementById("pf-chest").value) || 95,
+        waist: Number(document.getElementById("pf-waist").value) || 79,
+        hip: Number(document.getElementById("pf-hip").value) || 101,
+        shoulder: Number(document.getElementById("pf-shoulder").value) || 44,
+        bodyShape: document.getElementById("pf-shape").value,
+        fitPref: document.getElementById("pf-pref").value
+      });
+      modal.classList.remove("open");
+      VerveFitUI.renderHeader("body-profile");
+      VerveFitUI.showToast(`Saved “${nameVal}” as your active body profile.`);
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

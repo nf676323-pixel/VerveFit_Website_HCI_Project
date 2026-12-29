@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Bag — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Shopping Bag</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:20px;">
+      <div>
+        <h1 class="section-title">Your Shopping Bag</h1>
+        <p class="section-subtitle">Every item is double-checked against your saved body profile before checkout.</p>
+      </div>
+      <a href="shop.html" class="btn btn-secondary btn-sm">Continue Shopping</a>
+    </div>
+
+    <div id="cart-mount"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("cart");
+
+    function render() {
+      const state = VerveFitStore.getState();
+      const prof = VerveFitStore.getActiveProfile();
+      const totals = VerveFitStore.cartTotals();
+      const mount = document.getElementById("cart-mount");
+
+      if (!state.cart.length) {
+        mount.innerHTML = `
+          <div class="empty-state">
+            <h3>Your bag is currently empty</h3>
+            <p>Browse our tailored essentials with personalized virtual sizing and add your favorites here.</p>
+            <div class="flex gap-3" style="justify-content:center;flex-wrap:wrap;">
+              <a href="shop.html" class="btn btn-primary">Shop Collection</a>
+              <a href="size-guide.html" class="btn btn-secondary">Try Virtual Size Guide</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const progressPct = Math.min(100, Math.round(((totals.subtotal - totals.discount) / totals.freeThreshold) * 100));
+
+      mount.innerHTML = `
+        <div class="split-summary">
+          <!-- Cart Items -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card-subtle" style="padding:14px 18px;">
+              <div class="flex justify-between text-sm fw-600 mb-2">
+                <span>${totals.remainingForFree === 0 ? '🎉 You unlocked free standard shipping!' : `Add $${totals.remainingForFree} more for free standard shipping`}</span>
+                <span>${progressPct}%</span>
+              </div>
+              <div style="height:7px;background:#DDD8CE;border-radius:99px;overflow:hidden;">
+                <div style="width:${progressPct}%;height:100%;background:var(--accent);transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            ${state.cart.map(c => {
+              const p = window.VERVE_DATA.products.find(x => x.id === c.productId);
+              if (!p) return "";
+              const rec = VerveFitSizing.recommend(prof, p.chartType, p);
+              const matchesRec = c.size === rec.size;
+              return `
+                <article class="card" style="display:flex;gap:18px;padding:18px;align-items:flex-start;">
+                  <a href="product.html?id=${p.id}" style="width:96px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+                    <img src="${p.image}" alt="${p.name}" style="width:100%;aspect-ratio:3/4;object-fit:cover;">
+                  </a>
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex justify-between items-start gap-2">
+                      <div>
+                        <a href="product.html?id=${p.id}" class="fw-700" style="font-size:1rem;">${p.name}</a>
+                        <div class="text-xs text-muted mt-1">${c.color} · ${p.fit} cut</div>
+                      </div>
+                      <strong class="price">$${p.price * c.qty}</strong>
+                    </div>
+
+                    <div class="flex items-center gap-2 mt-3" style="flex-wrap:wrap;">
+                      <label class="text-xs fw-600" for="sz-${c.id}">Size:</label>
+                      <select id="sz-${c.id}" class="input" data-change-size="${c.id}" style="width:auto;padding:5px 10px;font-size:0.82rem;">
+                        ${p.sizes.map(sz => `<option value="${sz}" ${sz === c.size ? 'selected' : ''}>${sz}${sz === rec.size ? ' (Recommended)' : ''}</option>`).join("")}
+                      </select>
+                      ${matchesRec
+                        ? `<span class="pill pill-fit">${VerveFitUI.ICONS.check} Matches profile (${rec.confidence}%)</span>`
+                        : `<span class="pill pill-warning">⚠ Recommended: ${rec.size}</span>
+                           <button type="button" class="btn btn-soft btn-sm" data-switch-rec="${c.id}" data-rec="${rec.size}">Switch to ${rec.size}</button>`}
+                    </div>
+
+                    <div class="flex items-center justify-between mt-3" style="flex-wrap:wrap;gap:10px;">
+                      <div class="segmented" aria-label="Quantity selector">
+                        <button type="button" data-qty="${c.id}" data-delta="-1" aria-label="Decrease quantity">−</button>
+                        <span style="padding:5px 12px;font-size:0.86rem;font-weight:700;">${c.qty}</span>
+                        <button type="button" data-qty="${c.id}" data-delta="1" aria-label="Increase quantity">+</button>
+                      </div>
+                      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-remove="${c.id}">
+                        ${VerveFitUI.ICONS.trash} Remove
+                      </button>
+                    </div>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+
+          <!-- Order Summary -->
+          <aside class="card sticky-box">
+            <h2 style="margin:0 0 16px;font-family:var(--font-display);font-size:1.35rem;">Order Summary</h2>
+            <div class="field">
+              <label for="promo-input">Promo Code <span class="hint">Try VERVE10</span></label>
+              <div class="flex gap-2">
+                <input type="text" id="promo-input" class="input" placeholder="Enter code" value="${state.promoCode || ''}">
+                <button type="button" class="btn btn-secondary" id="apply-promo-btn">Apply</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px 0;margin:14px 0;font-size:0.92rem;">
+              <div class="flex justify-between"><span class="text-secondary">Subtotal</span><strong>$${totals.subtotal}</strong></div>
+              ${totals.discount > 0 ? `<div class="flex justify-between" style="color:var(--success);"><span>Discount (${state.promoCode})</span><strong>−$${totals.discount}</strong></div>` : ''}
+              <div class="flex justify-between"><span class="text-secondary">Shipping</span><strong>${totals.shipping === 0 ? 'Free' : '$' + totals.shipping}</strong></div>
+            </div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="fw-700">Estimated Total</span>
+              <span style="font-size:1.35rem;font-weight:700;">$${totals.total}</span>
+            </div>
+
+            <a href="checkout.html" class="btn btn-primary btn-lg btn-block">Proceed to Checkout →</a>
+            <div class="flex items-center gap-2 text-xs text-muted mt-3" style="justify-content:center;">
+              ${VerveFitUI.ICONS.shield} Free 30-day size exchanges included
+            </div>
+          </aside>
+        </div>`;
+
+      mount.querySelectorAll("[data-qty]").forEach(b => {
+        b.onclick = () => {
+          VerveFitStore.updateCartQty(b.dataset.qty, Number(b.dataset.delta));
+          VerveFitUI.renderHeader("cart");
+          render();
+        };
+      });
+      mount.querySelectorAll("[data-change-size]").forEach(sel => {
+        sel.onchange = () => {
+          VerveFitStore.updateCartSize(sel.dataset.changeSize, sel.value);
+          VerveFitUI.showToast(`Updated size to ${sel.value}.`);
+          render();
+        };
+      });
+      mount.querySelectorAll("[data-switch-rec]").forEach(b => {
+        b.onclick = () => {
+          VerveFitStore.updateCartSize(b.dataset.switchRec, b.dataset.rec);
+          VerveFitUI.showToast(`Switched to recommended Size ${b.dataset.rec}.`);
+          render();
+        };
+      });
+      mount.querySelectorAll("[data-remove]").forEach(b => {
+        b.onclick = () => {
+          const removed = VerveFitStore.removeCartItem(b.dataset.remove);
+          VerveFitUI.renderHeader("cart");
+          render();
+          VerveFitUI.showToast("Item removed from bag.", "Undo", () => {
+            VerveFitStore.restoreCartItem(removed);
+            VerveFitUI.renderHeader("cart");
+            render();
+          });
+        };
+      });
+      document.getElementById("apply-promo-btn").onclick = () => {
+        const code = document.getElementById("promo-input").value;
+        const ok = VerveFitStore.setPromoCode(code);
+        render();
+        VerveFitUI.showToast(ok ? `Promo code ${code.toUpperCase()} applied!` : "Code not recognized. Try VERVE10 for 10% off.");
+      };
+    }
+    render();
+  </script>
+</body>
+</html>

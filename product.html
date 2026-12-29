@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb" id="pdp-breadcrumb"></nav>
+    <div id="pdp-root"></div>
+
+    <section class="section" aria-label="You may also like">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Complete the outfit</span>
+          <h2 class="section-title">Pairs Well With</h2>
+        </div>
+      </div>
+      <div class="product-grid" id="related-grid"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("shop");
+
+    const id = VerveFitUI.getParam("id") || "vf-001";
+    const p = window.VERVE_DATA.products.find(x => x.id === id) || window.VERVE_DATA.products[0];
+    const prof = VerveFitStore.getActiveProfile();
+    const rec = VerveFitSizing.recommend(prof, p.chartType, p);
+
+    let selectedColor = p.colors[0].name;
+    let selectedSize = rec.size;
+
+    document.title = `${p.name} — VerveFit`;
+    document.getElementById("pdp-breadcrumb").innerHTML = `
+      <a href="index.html">Home</a><span>/</span>
+      <a href="shop.html?cat=${p.category}">${p.category.charAt(0).toUpperCase() + p.category.slice(1)}</a><span>/</span>
+      <span class="current">${p.name}</span>`;
+
+    function renderPDP() {
+      const evalFit = VerveFitSizing.evaluateSize(prof, p.chartType, selectedSize, p);
+      const isRec = selectedSize === rec.size;
+      const wished = VerveFitStore.isWishlisted(p.id);
+
+      document.getElementById("pdp-root").innerHTML = `
+        <div class="two-col" style="grid-template-columns:1.05fr 0.95fr;gap:42px;">
+          <!-- Gallery -->
+          <div>
+            <div style="border-radius:20px;overflow:hidden;border:1px solid var(--border);background:#F4F2EE;aspect-ratio:3/4;">
+              <img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <div class="flex gap-3 mt-3">
+              <div style="flex:1;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:0.82rem;">
+                <strong>True to Size Score:</strong> ${p.trueToSizePct}% of ${p.reviews} buyers say it fits as expected.
+              </div>
+              <div style="padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:0.82rem;font-weight:600;white-space:nowrap;">
+                ${p.fit} Cut
+              </div>
+            </div>
+          </div>
+
+          <!-- Buy Box -->
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="pill pill-neutral">${p.category.toUpperCase()}</span>
+              ${p.badge ? `<span class="pill pill-fit">${p.badge}</span>` : ''}
+            </div>
+            <h1 style="font-family:var(--font-display);font-size:clamp(1.9rem,3vw,2.5rem);margin:6px 0 10px;line-height:1.15;">${p.name}</h1>
+
+            <div class="flex items-center gap-4 mb-4" style="flex-wrap:wrap;">
+              <div>
+                <span style="font-size:1.45rem;font-weight:700;">$${p.price}</span>
+                ${p.compareAt ? `<span class="price-compare" style="font-size:1.05rem;">$${p.compareAt}</span>` : ''}
+              </div>
+              <span class="text-sm text-secondary flex items-center gap-2" style="gap:4px;">
+                ${VerveFitUI.ICONS.star} <strong>${p.rating}</strong> (${p.reviews} reviews)
+              </span>
+            </div>
+
+            <p class="text-secondary" style="margin:0 0 22px;">${p.description}</p>
+
+            <!-- Virtual Size Recommendation Banner -->
+            <div class="card-subtle mb-4" style="border-color:rgba(27,67,50,0.25);background:var(--accent-soft);">
+              <div class="flex items-center justify-between gap-3" style="flex-wrap:wrap;">
+                <div class="flex items-center gap-3">
+                  <div class="fit-ring" style="background:conic-gradient(var(--accent) 0% ${rec.confidence}%, #CBDCD2 ${rec.confidence}% 100%);">
+                    <div class="fit-ring-inner">${rec.confidence}%</div>
+                  </div>
+                  <div>
+                    <div class="text-xs fw-700 text-accent" style="text-transform:uppercase;letter-spacing:.05em;">Personalized Recommendation</div>
+                    <div class="fw-700" style="font-size:1.05rem;">Your best size is <strong>${rec.size}</strong></div>
+                    <div class="text-xs text-secondary">${rec.reason}</div>
+                  </div>
+                </div>
+                <a href="size-guide.html?type=${p.chartType}&id=${p.id}" class="btn btn-secondary btn-sm">Adjust Fit</a>
+              </div>
+            </div>
+
+            <!-- Color Selector -->
+            <div class="mb-4">
+              <div class="text-sm fw-600 mb-2">Color: <span class="text-secondary">${selectedColor}</span></div>
+              <div class="flex gap-2" style="flex-wrap:wrap;">
+                ${p.colors.map(c => `
+                  <button type="button" class="btn btn-sm ${selectedColor === c.name ? 'btn-primary' : 'btn-secondary'}" data-color="${c.name}">
+                    <span class="swatch-dot" style="background:${c.hex};border-color:rgba(0,0,0,0.25);"></span> ${c.name}
+                  </button>`).join("")}
+              </div>
+            </div>
+
+            <!-- Size Selector -->
+            <div class="mb-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm fw-600">Select Size: <strong class="text-accent">${selectedSize}</strong> ${isRec ? '<span class="pill pill-fit">★ Recommended</span>' : '<span class="pill pill-warning">Differs from recommendation</span>'}</span>
+                <a href="size-guide.html?type=${p.chartType}&id=${p.id}" class="text-xs fw-600 text-accent" style="text-decoration:underline;">Virtual Size Guide</a>
+              </div>
+              <div class="flex gap-2" style="flex-wrap:wrap;">
+                ${p.sizes.map(sz => `
+                  <button type="button" class="chip ${selectedSize === sz ? 'active' : ''}" data-size="${sz}" style="min-width:58px;text-align:center;padding:10px 14px;">
+                    ${sz}${sz === rec.size ? ' ★' : ''}
+                  </button>`).join("")}
+              </div>
+            </div>
+
+            <!-- Dynamic Ease Meter -->
+            <div class="card mb-4" style="padding:16px 18px;">
+              <div class="flex items-center justify-between mb-3">
+                <strong class="text-sm">Predicted Fit for Size ${selectedSize}</strong>
+                <span class="text-xs text-muted">Profile: ${prof.name}</span>
+              </div>
+              ${VerveFitUI.renderEaseMeterHTML(evalFit.zones)}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3 mb-4">
+              <button type="button" class="btn btn-primary btn-lg" id="add-bag-btn" style="flex:1;">
+                ${VerveFitUI.ICONS.bag} Add Size ${selectedSize} to Bag — $${p.price}
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" id="pdp-wish-btn" aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}">
+                ${wished ? VerveFitUI.ICONS.heartFill : VerveFitUI.ICONS.heart}
+              </button>
+            </div>
+
+            <!-- Trust & Specs -->
+            <div style="border-top:1px solid var(--border);padding-top:18px;display:flex;flex-direction:column;gap:12px;">
+              <div class="text-sm"><strong>Fabric &amp; Material:</strong> <span class="text-secondary">${p.fabric}</span></div>
+              <div class="text-sm"><strong>Care Instructions:</strong> <span class="text-secondary">${p.care}</span></div>
+              <div class="flex gap-4 text-xs text-secondary" style="flex-wrap:wrap;padding-top:6px;">
+                <span class="flex items-center gap-2">${VerveFitUI.ICONS.truck} Free shipping over $120</span>
+                <span class="flex items-center gap-2">${VerveFitUI.ICONS.shield} Free 30-day size exchange</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      document.querySelectorAll("[data-color]").forEach(b => {
+        b.onclick = () => { selectedColor = b.dataset.color; renderPDP(); };
+      });
+      document.querySelectorAll("[data-size]").forEach(b => {
+        b.onclick = () => { selectedSize = b.dataset.size; renderPDP(); };
+      });
+      document.getElementById("add-bag-btn").onclick = () => {
+        VerveFitStore.addToCart(p.id, selectedColor, selectedSize, 1);
+        VerveFitUI.renderHeader("shop");
+        VerveFitUI.showToast(`Added ${p.name} (${selectedColor}, Size ${selectedSize}) to bag.`, "View Bag", () => location.href = "cart.html");
+      };
+      document.getElementById("pdp-wish-btn").onclick = () => {
+        const added = VerveFitStore.toggleWishlist(p.id);
+        VerveFitUI.renderHeader("shop");
+        VerveFitUI.showToast(added ? "Saved to wishlist." : "Removed from wishlist.");
+        renderPDP();
+      };
+    }
+
+    renderPDP();
+
+    const related = window.VERVE_DATA.products.filter(x => x.id !== p.id).slice(0, 4);
+    const relGrid = document.getElementById("related-grid");
+    relGrid.innerHTML = related.map(VerveFitUI.productCardHTML).join("");
+    VerveFitUI.bindCardEvents(relGrid);
+  </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><a href="cart.html">Bag</a><span>/</span><span class="current">Checkout</span>
+    </nav>
+
+    <h1 class="section-title mb-3">Secure Checkout</h1>
+
+    <!-- Progress Stepper -->
+    <div class="stepper" id="checkout-stepper" aria-label="Checkout progress">
+      <div class="stepper-item active" data-step="1"><span class="stepper-dot">1</span>Shipping</div>
+      <div class="stepper-line"></div>
+      <div class="stepper-item" data-step="2"><span class="stepper-dot">2</span>Delivery</div>
+      <div class="stepper-line"></div>
+      <div class="stepper-item" data-step="3"><span class="stepper-dot">3</span>Payment</div>
+      <div class="stepper-line"></div>
+      <div class="stepper-item" data-step="4"><span class="stepper-dot">4</span>Review</div>
+    </div>
+
+    <div class="split-summary">
+      <!-- Form Area -->
+      <form id="checkout-form" class="card" novalidate>
+        <!-- Step 1: Shipping -->
+        <section id="step-1">
+          <h2 style="margin:0 0 18px;font-size:1.2rem;">1. Shipping Information</h2>
+          <div class="two-col" style="gap:14px;">
+            <div class="field" id="w-fname">
+              <label for="co-name">Full Name</label>
+              <input type="text" id="co-name" class="input" required value="Maya Lin">
+              <span class="error-msg">Please enter recipient name.</span>
+            </div>
+            <div class="field" id="w-email">
+              <label for="co-email">Email Address</label>
+              <input type="email" id="co-email" class="input" required value="maya.lin@vervefit.store">
+              <span class="error-msg">Please enter a valid email address.</span>
+            </div>
+          </div>
+          <div class="field" id="w-addr">
+            <label for="co-addr">Street Address</label>
+            <input type="text" id="co-addr" class="input" required value="42 Orchard Lane, Apt 4B">
+            <span class="error-msg">Please enter your street address.</span>
+          </div>
+          <div class="two-col" style="grid-template-columns:1.2fr 0.8fr 0.8fr;gap:14px;">
+            <div class="field" id="w-city">
+              <label for="co-city">City</label>
+              <input type="text" id="co-city" class="input" required value="Austin">
+              <span class="error-msg">Required</span>
+            </div>
+            <div class="field">
+              <label for="co-state">State</label>
+              <input type="text" id="co-state" class="input" value="TX">
+            </div>
+            <div class="field" id="w-zip">
+              <label for="co-zip">Postal Code</label>
+              <input type="text" id="co-zip" class="input" required value="78701">
+              <span class="error-msg">Required</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg mt-2" id="to-step-2">Continue to Delivery →</button>
+        </section>
+
+        <!-- Step 2: Delivery -->
+        <section id="step-2" style="display:none;">
+          <h2 style="margin:0 0 18px;font-size:1.2rem;">2. Delivery Method</h2>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <label class="card-subtle flex items-center justify-between" style="cursor:pointer;border:1.5px solid var(--accent);background:var(--accent-soft);">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="delivery" value="Standard Free Delivery" checked>
+                <div><strong>Standard Delivery (4–6 business days)</strong><div class="text-xs text-secondary">Carbon-neutral parcel shipping</div></div>
+              </div>
+              <strong id="del-std-cost">Free</strong>
+            </label>
+            <label class="card-subtle flex items-center justify-between" style="cursor:pointer;">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="delivery" value="Express 2-Day Delivery">
+                <div><strong>Express 2-Day Delivery</strong><div class="text-xs text-secondary">Priority tracked courier</div></div>
+              </div>
+              <strong>$18</strong>
+            </label>
+          </div>
+          <div class="flex gap-3 mt-4">
+            <button type="button" class="btn btn-secondary" id="back-to-1">← Back</button>
+            <button type="button" class="btn btn-primary btn-lg" id="to-step-3">Continue to Payment →</button>
+          </div>
+        </section>
+
+        <!-- Step 3: Payment -->
+        <section id="step-3" style="display:none;">
+          <h2 style="margin:0 0 18px;font-size:1.2rem;">3. Payment Method</h2>
+          <div class="chip-row mb-4" id="pay-tabs">
+            <button type="button" class="chip active" data-pay="Card ending in 4242">Credit / Debit Card</button>
+            <button type="button" class="chip" data-pay="Apple / Mobile Pay">Mobile Pay</button>
+            <button type="button" class="chip" data-pay="Cash on Delivery">Cash on Delivery</button>
+          </div>
+          <div id="card-fields">
+            <div class="field"><label for="cc-num">Card Number (Demo)</label><input type="text" id="cc-num" class="input" value="4242 •••• •••• 4242"></div>
+            <div class="two-col" style="gap:14px;">
+              <div class="field"><label for="cc-exp">Expiry</label><input type="text" id="cc-exp" class="input" value="09 / 29"></div>
+              <div class="field"><label for="cc-cvc">Security Code</label><input type="text" id="cc-cvc" class="input" value="842"></div>
+            </div>
+          </div>
+          <div class="card-subtle text-xs text-secondary mb-3">Demo checkout only — no real payment is processed or charged.</div>
+          <div class="flex gap-3 mt-3">
+            <button type="button" class="btn btn-secondary" id="back-to-2">← Back</button>
+            <button type="button" class="btn btn-primary btn-lg" id="to-step-4">Review Order →</button>
+          </div>
+        </section>
+
+        <!-- Step 4: Review -->
+        <section id="step-4" style="display:none;">
+          <h2 style="margin:0 0 18px;font-size:1.2rem;">4. Review &amp; Confirm</h2>
+          <div class="card-subtle mb-4" id="review-details" style="font-size:0.9rem;"></div>
+          <div class="flex gap-3">
+            <button type="button" class="btn btn-secondary" id="back-to-3">← Back</button>
+            <button type="submit" class="btn btn-primary btn-lg" style="flex:1;" id="place-order-btn">Place Order — <span id="place-amt"></span></button>
+          </div>
+        </section>
+      </form>
+
+      <!-- Sticky Summary -->
+      <aside class="card sticky-box">
+        <h2 style="margin:0 0 14px;font-family:var(--font-display);font-size:1.25rem;">In Your Bag</h2>
+        <div id="co-items" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;font-size:0.9rem;display:flex;flex-direction:column;gap:8px;" id="co-totals"></div>
+        <div class="card-subtle mt-4 text-xs text-secondary">
+          ${""}<strong>Fit Guarantee:</strong> Free size exchanges within 30 days on every garment.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("cart");
+
+    let currentStep = 1;
+    let deliveryMethod = "Standard Free Delivery";
+    let paymentMethod = "Card ending in 4242";
+
+    const state = VerveFitStore.getState();
+    if (state.user && state.user.name) {
+      document.getElementById("co-name").value = state.user.name;
+      document.getElementById("co-email").value = state.user.email;
+    }
+
+    function setStep(n) {
+      currentStep = n;
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById("step-" + i).style.display = i === n ? "block" : "none";
+      });
+      document.querySelectorAll("#checkout-stepper .stepper-item").forEach(el => {
+        const s = Number(el.dataset.step);
+        el.classList.toggle("active", s === n);
+        el.classList.toggle("done", s < n);
+      });
+      document.querySelectorAll("#checkout-stepper .stepper-line").forEach((ln, idx) => {
+        ln.classList.toggle("done", idx + 1 < n);
+      });
+      if (n === 4) renderReview();
+    }
+
+    function renderSummary() {
+      const cart = VerveFitStore.getState().cart;
+      const totals = VerveFitStore.cartTotals();
+      const ship = deliveryMethod.includes("Express") ? 18 : totals.shipping;
+      const finalTotal = totals.subtotal - totals.discount + ship;
+
+      document.getElementById("del-std-cost").textContent = totals.shipping === 0 ? "Free" : "$" + totals.shipping;
+      document.getElementById("place-amt").textContent = "$" + finalTotal;
+
+      document.getElementById("co-items").innerHTML = cart.length ? cart.map(c => {
+        const p = window.VERVE_DATA.products.find(x => x.id === c.productId);
+        return `<div class="flex items-center gap-3">
+          <img src="${p.image}" alt="${p.name}" style="width:48px;height:62px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">
+          <div style="flex:1;min-width:0;">
+            <div class="fw-600 text-xs">${p.name}</div>
+            <div class="text-xs text-muted">${c.color} · Size ${c.size} × ${c.qty}</div>
+          </div>
+          <strong class="text-sm">$${p.price * c.qty}</strong>
+        </div>`;
+      }).join("") : `<p class="text-sm text-muted">Your bag is empty. <a href="shop.html" class="text-accent fw-600">Shop now</a></p>`;
+
+      document.getElementById("co-totals").innerHTML = `
+        <div class="flex justify-between"><span class="text-secondary">Subtotal</span><span>$${totals.subtotal}</span></div>
+        ${totals.discount ? `<div class="flex justify-between" style="color:var(--success);"><span>Discount</span><span>−$${totals.discount}</span></div>` : ''}
+        <div class="flex justify-between"><span class="text-secondary">Delivery</span><span>${ship === 0 ? 'Free' : '$' + ship}</span></div>
+        <div class="flex justify-between fw-700" style="font-size:1.1rem;padding-top:8px;border-top:1px solid var(--border);"><span>Total</span><span>$${finalTotal}</span></div>`;
+    }
+
+    function renderReview() {
+      const addr = `${document.getElementById("co-addr").value}, ${document.getElementById("co-city").value}, ${document.getElementById("co-state").value} ${document.getElementById("co-zip").value}`;
+      document.getElementById("review-details").innerHTML = `
+        <div class="mb-2"><strong>Ship To:</strong> ${document.getElementById("co-name").value} (${document.getElementById("co-email").value})</div>
+        <div class="mb-2"><strong>Address:</strong> ${addr}</div>
+        <div class="mb-2"><strong>Delivery:</strong> ${deliveryMethod}</div>
+        <div><strong>Payment:</strong> ${paymentMethod}</div>`;
+    }
+
+    document.getElementById("to-step-2").onclick = () => {
+      const checks = [
+        ["w-fname", "co-name", v => v.length >= 2],
+        ["w-email", "co-email", v => /\S+@\S+\.\S+/.test(v)],
+        ["w-addr", "co-addr", v => v.length >= 5],
+        ["w-city", "co-city", v => v.length >= 2],
+        ["w-zip", "co-zip", v => v.length >= 3]
+      ];
+      let valid = true;
+      checks.forEach(([wrapId, inputId, fn]) => {
+        const ok = fn(document.getElementById(inputId).value.trim());
+        document.getElementById(wrapId).classList.toggle("has-error", !ok);
+        if (!ok) valid = false;
+      });
+      if (valid) setStep(2);
+    };
+
+    document.querySelectorAll('input[name="delivery"]').forEach(r => {
+      r.onchange = () => { deliveryMethod = r.value; renderSummary(); };
+    });
+    document.querySelectorAll("#pay-tabs .chip").forEach(b => {
+      b.onclick = () => {
+        paymentMethod = b.dataset.pay;
+        document.querySelectorAll("#pay-tabs .chip").forEach(x => x.classList.toggle("active", x === b));
+        document.getElementById("card-fields").style.display = paymentMethod.includes("Card") ? "block" : "none";
+      };
+    });
+
+    document.getElementById("back-to-1").onclick = () => setStep(1);
+    document.getElementById("to-step-3").onclick = () => setStep(3);
+    document.getElementById("back-to-2").onclick = () => setStep(2);
+    document.getElementById("to-step-4").onclick = () => setStep(4);
+    document.getElementById("back-to-3").onclick = () => setStep(3);
+
+    document.getElementById("checkout-form").onsubmit = (e) => {
+      e.preventDefault();
+      if (!VerveFitStore.getState().cart.length) {
+        VerveFitUI.showToast("Add items to your bag before placing an order.");
+        return;
+      }
+      const order = VerveFitStore.placeOrder({
+        deliveryMethod,
+        paymentMethod,
+        email: document.getElementById("co-email").value.trim(),
+        address: `${document.getElementById("co-addr").value}, ${document.getElementById("co-city").value}, ${document.getElementById("co-state").value} ${document.getElementById("co-zip").value}`
+      });
+      location.href = `confirmation.html?order=${encodeURIComponent(order.id)}`;
+    };
+
+    renderSummary();
+  </script>
+</body>
+</html>

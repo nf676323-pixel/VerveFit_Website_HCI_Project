@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account &amp; Accessibility Settings — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Account &amp; Settings</span>
+    </nav>
+
+    <div class="split-sidebar">
+      <!-- Profile Sidebar -->
+      <aside class="card sticky-box" style="text-align:center;">
+        <div id="acct-avatar" style="width:74px;height:74px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:1.5rem;display:grid;place-items:center;margin:0 auto 14px;">ML</div>
+        <h1 style="margin:0;font-family:var(--font-display);font-size:1.45rem;" id="acct-name">Maya Lin</h1>
+        <p class="text-sm text-muted" style="margin:4px 0 18px;" id="acct-email">maya.lin@vervefit.store</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="body-profile.html" class="btn btn-soft btn-sm btn-block">Body Profiles</a>
+          <a href="orders.html" class="btn btn-secondary btn-sm btn-block">Orders &amp; Exchanges</a>
+          <a href="wishlist.html" class="btn btn-secondary btn-sm btn-block">Saved Wishlist</a>
+          <button type="button" class="btn btn-danger btn-sm btn-block mt-2" id="signout-btn">Sign Out</button>
+        </div>
+      </aside>
+
+      <!-- Main Settings Area -->
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <!-- Overview Stats -->
+        <div class="steps-grid">
+          <div class="card" style="padding:20px;">
+            <div class="text-xs text-muted fw-700" style="text-transform:uppercase;">Active Fit Size</div>
+            <div style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;color:var(--accent);" id="st-size">M</div>
+            <div class="text-xs text-secondary" id="st-conf">95% match confidence</div>
+          </div>
+          <div class="card" style="padding:20px;">
+            <div class="text-xs text-muted fw-700" style="text-transform:uppercase;">Total Orders</div>
+            <div style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;" id="st-orders">2</div>
+            <div class="text-xs text-secondary">Free 30-day exchanges</div>
+          </div>
+          <div class="card" style="padding:20px;">
+            <div class="text-xs text-muted fw-700" style="text-transform:uppercase;">Wishlist Items</div>
+            <div style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;" id="st-wish">3</div>
+            <div class="text-xs text-secondary">Ready to move to bag</div>
+          </div>
+        </div>
+
+        <!-- Accessibility Controls (HCI Highlight) -->
+        <section class="card" aria-label="Accessibility preferences">
+          <div class="mb-4">
+            <span class="eyebrow">Inclusive HCI Design</span>
+            <h2 style="margin:0;font-size:1.25rem;">Accessibility &amp; Display Preferences</h2>
+            <p class="text-sm text-secondary" style="margin:4px 0 0;">Customize how VerveFit displays measurements, contrast, text size, and motion.</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="fw-600 text-sm">Measurement Units</div>
+                <div class="text-xs text-muted">Choose metric (cm / kg) or imperial (in / lb) across the store.</div>
+              </div>
+              <div class="segmented">
+                <button type="button" id="pref-cm">cm / kg</button>
+                <button type="button" id="pref-in">in / lb</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4" style="padding-top:14px;border-top:1px solid var(--border);">
+              <div>
+                <div class="fw-600 text-sm">High Contrast Mode</div>
+                <div class="text-xs text-muted">Strengthens borders and foreground contrast for easier readability.</div>
+              </div>
+              <label class="switch" aria-label="Toggle high contrast mode">
+                <input type="checkbox" id="pref-hc"><span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between gap-4" style="padding-top:14px;border-top:1px solid var(--border);">
+              <div>
+                <div class="fw-600 text-sm">Larger Readable Text</div>
+                <div class="text-xs text-muted">Scales interface font size up by 12.5% across all pages.</div>
+              </div>
+              <label class="switch" aria-label="Toggle larger text">
+                <input type="checkbox" id="pref-lt"><span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between gap-4" style="padding-top:14px;border-top:1px solid var(--border);">
+              <div>
+                <div class="fw-600 text-sm">Reduced Motion</div>
+                <div class="text-xs text-muted">Minimizes transitions and animations for motion sensitivity.</div>
+              </div>
+              <label class="switch" aria-label="Toggle reduced motion">
+                <input type="checkbox" id="pref-rm"><span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications & Demo Reset -->
+        <section class="card">
+          <h2 style="margin:0 0 14px;font-size:1.18rem;">Notifications &amp; Data Privacy</h2>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="flex items-center justify-between gap-4">
+              <div><div class="fw-600 text-sm">Fit Improvement Alerts</div><div class="text-xs text-muted">Notify when new sizing accuracy tips are available.</div></div>
+              <label class="switch"><input type="checkbox" id="pref-nf" checked><span class="switch-track"></span></label>
+            </div>
+            <div class="flex items-center justify-between gap-4" style="padding-top:12px;border-top:1px solid var(--border);">
+              <div><div class="fw-600 text-sm">Order Status Updates</div><div class="text-xs text-muted">Shipping and exchange progress updates.</div></div>
+              <label class="switch"><input type="checkbox" id="pref-no" checked><span class="switch-track"></span></label>
+            </div>
+            <div class="flex items-center justify-between gap-4" style="padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
+              <div>
+                <div class="fw-600 text-sm">Reset Demo Data</div>
+                <div class="text-xs text-muted">Restore default products, bag, body profiles, and sample orders.</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="reset-demo-btn">Reset to Defaults</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("account");
+
+    const state = VerveFitStore.getState();
+    const prof = VerveFitStore.getActiveProfile();
+    const rec = VerveFitSizing.recommend(prof, "tops");
+
+    document.getElementById("acct-avatar").textContent = state.user.avatarInitials || "ML";
+    document.getElementById("acct-name").textContent = state.user.name || "Maya Lin";
+    document.getElementById("acct-email").textContent = state.user.email || "maya.lin@vervefit.store";
+    document.getElementById("st-size").textContent = rec.size;
+    document.getElementById("st-conf").textContent = `${rec.confidence}% match confidence`;
+    document.getElementById("st-orders").textContent = state.orders.length;
+    document.getElementById("st-wish").textContent = state.wishlist.length;
+
+    const p = state.prefs;
+    const cmBtn = document.getElementById("pref-cm");
+    const inBtn = document.getElementById("pref-in");
+    function syncUnit() {
+      const u = VerveFitStore.getState().prefs.unit;
+      cmBtn.classList.toggle("active", u === "cm");
+      inBtn.classList.toggle("active", u === "in");
+    }
+    cmBtn.onclick = () => { VerveFitStore.updatePrefs({ unit: "cm" }); syncUnit(); VerveFitUI.showToast("Switched units to cm / kg."); };
+    inBtn.onclick = () => { VerveFitStore.updatePrefs({ unit: "in" }); syncUnit(); VerveFitUI.showToast("Switched units to in / lb."); };
+    syncUnit();
+
+    document.getElementById("pref-hc").checked = !!p.highContrast;
+    document.getElementById("pref-lt").checked = !!p.largeText;
+    document.getElementById("pref-rm").checked = !!p.reducedMotion;
+    document.getElementById("pref-nf").checked = !!p.notifyFitUpdates;
+    document.getElementById("pref-no").checked = !!p.notifyOrderStatus;
+
+    document.getElementById("pref-hc").onchange = (e) => VerveFitStore.updatePrefs({ highContrast: e.target.checked });
+    document.getElementById("pref-lt").onchange = (e) => VerveFitStore.updatePrefs({ largeText: e.target.checked });
+    document.getElementById("pref-rm").onchange = (e) => VerveFitStore.updatePrefs({ reducedMotion: e.target.checked });
+    document.getElementById("pref-nf").onchange = (e) => VerveFitStore.updatePrefs({ notifyFitUpdates: e.target.checked });
+    document.getElementById("pref-no").onchange = (e) => VerveFitStore.updatePrefs({ notifyOrderStatus: e.target.checked });
+
+    document.getElementById("signout-btn").onclick = () => {
+      VerveFitStore.signOut();
+      location.href = "login.html";
+    };
+    document.getElementById("reset-demo-btn").onclick = () => {
+      VerveFitStore.resetDemo();
+      VerveFitUI.showToast("Demo data restored to defaults.");
+      setTimeout(() => location.reload(), 600);
+    };
+  </script>
+</body>
+</html>

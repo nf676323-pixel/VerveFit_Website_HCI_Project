@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Wishlist — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Wishlist</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:24px;">
+      <div>
+        <span class="eyebrow">Curated Favorites</span>
+        <h1 class="section-title">Your Wishlist</h1>
+        <p class="section-subtitle" id="wish-subtitle">Saved pieces paired with your live recommended size.</p>
+      </div>
+      <a href="shop.html" class="btn btn-secondary">Continue Shopping</a>
+    </div>
+
+    <div class="product-grid" id="wish-grid"></div>
+
+    <div id="wish-empty" class="empty-state" style="display:none;">
+      <h3>Your wishlist is empty</h3>
+      <p>Tap the heart icon on any garment while browsing to save it here with your recommended size.</p>
+      <a href="shop.html" class="btn btn-primary">Explore Collection</a>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("wishlist");
+
+    function render() {
+      const ids = VerveFitStore.getState().wishlist;
+      const items = ids.map(id => window.VERVE_DATA.products.find(p => p.id === id)).filter(Boolean);
+      const prof = VerveFitStore.getActiveProfile();
+      const grid = document.getElementById("wish-grid");
+      const empty = document.getElementById("wish-empty");
+      document.getElementById("wish-subtitle").textContent = `${items.length} saved piece${items.length === 1 ? '' : 's'} with live size matches for ${prof.name}.`;
+
+      if (!items.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      grid.innerHTML = items.map(p => {
+        const rec = VerveFitSizing.recommend(prof, p.chartType, p);
+        return `
+          <article class="product-card">
+            <div class="product-thumb">
+              <a href="product.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"></a>
+              <button type="button" class="product-wish-btn active" data-remove="${p.id}" aria-label="Remove ${p.name} from wishlist">${VerveFitUI.ICONS.heartFill}</button>
+              <div class="product-fit-bar"><span>${VerveFitUI.ICONS.ruler} Your Fit: <strong>${rec.size}</strong></span><span>${rec.confidence}% match</span></div>
+            </div>
+            <div class="product-body">
+              <div class="product-meta"><span>${p.category} · ${p.fit}</span><span>$${p.price}</span></div>
+              <h3 class="product-title"><a href="product.html?id=${p.id}">${p.name}</a></h3>
+              <div class="flex gap-2 mt-2" style="margin-top:auto;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-move="${p.id}" data-size="${rec.size}">Move to Bag (${rec.size})</button>
+                <a href="product.html?id=${p.id}" class="btn btn-secondary btn-sm">Details</a>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.remove;
+          VerveFitStore.toggleWishlist(id);
+          VerveFitUI.renderHeader("wishlist");
+          render();
+          VerveFitUI.showToast("Removed from wishlist.", "Undo", () => {
+            VerveFitStore.toggleWishlist(id);
+            VerveFitUI.renderHeader("wishlist");
+            render();
+          });
+        };
+      });
+      grid.querySelectorAll("[data-move]").forEach(btn => {
+        btn.onclick = () => {
+          const p = window.VERVE_DATA.products.find(x => x.id === btn.dataset.move);
+          VerveFitStore.addToCart(p.id, p.colors[0].name, btn.dataset.size, 1);
+          VerveFitStore.toggleWishlist(p.id);
+          VerveFitUI.renderHeader("wishlist");
+          render();
+          VerveFitUI.showToast(`Moved ${p.name} (Size ${btn.dataset.size}) to bag.`, "View Bag", () => location.href = "cart.html");
+        };
+      });
+    }
+    render();
+  </script>
+</body>
+</html>

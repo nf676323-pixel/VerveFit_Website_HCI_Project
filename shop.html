@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Garments — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Shop Catalog</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:20px;">
+      <div>
+        <span class="eyebrow">Tailored Collection</span>
+        <h1 class="section-title">Shop All Garments</h1>
+        <p class="section-subtitle" id="shop-profile-note">Showing personalized fit recommendations based on your active body profile.</p>
+      </div>
+      <div class="flex items-center gap-3" style="flex-wrap:wrap;">
+        <span class="text-sm text-muted" id="results-count">24 items</span>
+        <label class="sr-only" for="sort-select">Sort products</label>
+        <select id="sort-select" class="input" style="width:auto;padding:9px 14px;">
+          <option value="featured">Sort: Featured</option>
+          <option value="best-fit">Sort: Best Fit Match</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="split-sidebar">
+      <!-- Filter Sidebar -->
+      <aside class="card sticky-box" aria-label="Catalog filters">
+        <div class="flex items-center justify-between mb-3">
+          <h2 style="margin:0;font-size:1.02rem;">Filters</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="reset-filters-btn">Reset All</button>
+        </div>
+
+        <div class="field">
+          <label for="filter-search">Search</label>
+          <input type="search" id="filter-search" class="input" placeholder="e.g. linen, blazer, wrap...">
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <div class="chip-row" id="cat-chips"></div>
+        </div>
+
+        <div class="field">
+          <label for="filter-fit">Garment Cut / Fit</label>
+          <select id="filter-fit" class="input">
+            <option value="all">All Cuts</option>
+            <option value="Slim">Slim Fit</option>
+            <option value="Regular">Regular Fit</option>
+            <option value="Relaxed">Relaxed Fit</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Available Size</label>
+          <div class="chip-row" id="size-chips">
+            <button type="button" class="chip size-f active" data-size="all">All</button>
+            <button type="button" class="chip size-f" data-size="XS">XS</button>
+            <button type="button" class="chip size-f" data-size="S">S</button>
+            <button type="button" class="chip size-f" data-size="M">M</button>
+            <button type="button" class="chip size-f" data-size="L">L</button>
+            <button type="button" class="chip size-f" data-size="XL">XL</button>
+            <button type="button" class="chip size-f" data-size="XXL">XXL</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label for="filter-price">Max Price <span class="text-accent fw-700" id="price-val">$300</span></label>
+          <input type="range" min="40" max="300" step="10" value="300" id="filter-price" class="slider">
+        </div>
+
+        <div class="card-subtle mt-4" style="padding:14px;">
+          <div class="text-xs fw-700 text-accent mb-2">VIRTUAL FIT TIP</div>
+          <p class="text-xs text-secondary" style="margin:0 0 10px;">Want more accurate recommendations? Update your body profile measurements anytime.</p>
+          <a href="size-guide.html" class="btn btn-soft btn-sm btn-block">Open Size Guide</a>
+        </div>
+      </aside>
+
+      <!-- Results Grid -->
+      <section aria-label="Product results">
+        <div class="product-grid product-grid-3" id="catalog-grid"></div>
+        <div id="catalog-empty" class="empty-state" style="display:none;">
+          <h3>No matching garments found</h3>
+          <p>Try widening your price range, switching categories, or clearing your search query.</p>
+          <button type="button" class="btn btn-primary" id="empty-reset-btn">Clear Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("shop");
+
+    const prof = VerveFitStore.getActiveProfile();
+    document.getElementById("shop-profile-note").textContent =
+      `Showing personalized size recommendations for “${prof.name}” (${prof.height} cm · ${prof.weight} kg · ${prof.fitPref} fit).`;
+
+    const state = {
+      q: VerveFitUI.getParam("q") || "",
+      cat: VerveFitUI.getParam("cat") || "all",
+      fit: "all",
+      size: "all",
+      maxPrice: 300,
+      sort: "featured"
+    };
+
+    const searchEl = document.getElementById("filter-search");
+    const fitEl = document.getElementById("filter-fit");
+    const priceEl = document.getElementById("filter-price");
+    const priceValEl = document.getElementById("price-val");
+    const sortEl = document.getElementById("sort-select");
+    const catWrap = document.getElementById("cat-chips");
+    const grid = document.getElementById("catalog-grid");
+    const empty = document.getElementById("catalog-empty");
+    const countEl = document.getElementById("results-count");
+
+    searchEl.value = state.q;
+    catWrap.innerHTML = window.VERVE_DATA.categories.map(c =>
+      `<button type="button" class="chip cat-f ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+    ).join("");
+
+    catWrap.querySelectorAll(".cat-f").forEach(btn => {
+      btn.onclick = () => {
+        state.cat = btn.dataset.cat;
+        catWrap.querySelectorAll(".cat-f").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      };
+    });
+
+    document.querySelectorAll(".size-f").forEach(btn => {
+      btn.onclick = () => {
+        state.size = btn.dataset.size;
+        document.querySelectorAll(".size-f").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      };
+    });
+
+    searchEl.oninput = () => { state.q = searchEl.value.trim(); render(); };
+    fitEl.onchange = () => { state.fit = fitEl.value; render(); };
+    priceEl.oninput = () => { state.maxPrice = Number(priceEl.value); priceValEl.textContent = "$" + state.maxPrice; render(); };
+    sortEl.onchange = () => { state.sort = sortEl.value; render(); };
+
+    function resetAll() {
+      state.q = ""; state.cat = "all"; state.fit = "all"; state.size = "all"; state.maxPrice = 300; state.sort = "featured";
+      searchEl.value = ""; fitEl.value = "all"; priceEl.value = 300; priceValEl.textContent = "$300"; sortEl.value = "featured";
+      catWrap.querySelectorAll(".cat-f").forEach(b => b.classList.toggle("active", b.dataset.cat === "all"));
+      document.querySelectorAll(".size-f").forEach(b => b.classList.toggle("active", b.dataset.size === "all"));
+      render();
+    }
+    document.getElementById("reset-filters-btn").onclick = resetAll;
+    document.getElementById("empty-reset-btn").onclick = resetAll;
+
+    function render() {
+      let list = window.VERVE_DATA.products.filter(p => {
+        if (state.cat !== "all" && p.category !== state.cat) return false;
+        if (state.fit !== "all" && p.fit !== state.fit) return false;
+        if (state.size !== "all" && !p.sizes.includes(state.size)) return false;
+        if (p.price > state.maxPrice) return false;
+        if (state.q) {
+          const t = state.q.toLowerCase();
+          return p.name.toLowerCase().includes(t) || p.category.toLowerCase().includes(t) || p.fit.toLowerCase().includes(t) || p.fabric.toLowerCase().includes(t);
+        }
+        return true;
+      });
+
+      if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+      else if (state.sort === "best-fit") {
+        list.sort((a, b) => VerveFitSizing.recommend(prof, b.chartType, b).confidence - VerveFitSizing.recommend(prof, a.chartType, a).confidence);
+      }
+
+      countEl.textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+      if (!list.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+      } else {
+        empty.style.display = "none";
+        grid.innerHTML = list.map(VerveFitUI.productCardHTML).join("");
+        VerveFitUI.bindCardEvents(grid);
+      }
+    }
+    render();
+  </script>
+</body>
+</html>

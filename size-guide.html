@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Virtual Size Guide — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Virtual Size Guide</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:24px;">
+      <div>
+        <span class="eyebrow">● Live Interactive Calculator</span>
+        <h1 class="section-title">Virtual Size Guide</h1>
+        <p class="section-subtitle">Adjust your measurements below to preview your silhouette, see garment-specific comfort ease, and save your profile for instant size matches across VerveFit.</p>
+      </div>
+      <div class="segmented" role="group" aria-label="Measurement units">
+        <button type="button" id="unit-cm" class="active">cm / kg</button>
+        <button type="button" id="unit-in">in / lb</button>
+      </div>
+    </div>
+
+    <!-- Garment Category Switcher -->
+    <div class="chip-row mb-4" id="chart-type-chips" aria-label="Garment category">
+      <button type="button" class="chip active" data-type="tops">Tops &amp; Knitwear</button>
+      <button type="button" class="chip" data-type="outerwear">Blazers &amp; Outerwear</button>
+      <button type="button" class="chip" data-type="bottoms">Tailored Trousers</button>
+      <button type="button" class="chip" data-type="dresses">Wrap Dresses</button>
+    </div>
+
+    <div class="two-col" style="grid-template-columns:1.05fr 0.95fr;gap:28px;">
+      <!-- Controls Panel -->
+      <div class="card">
+        <div class="flex items-center justify-between mb-4">
+          <h2 style="margin:0;font-size:1.15rem;">1. Your Measurements</h2>
+          <span class="text-xs text-muted">Drag sliders — silhouette updates live</span>
+        </div>
+
+        <div id="slider-fields"></div>
+
+        <div class="field mt-4">
+          <label>2. Body Shape</label>
+          <div class="chip-row" id="shape-chips">
+            <button type="button" class="chip" data-shape="straight">Straight</button>
+            <button type="button" class="chip" data-shape="athletic">Athletic</button>
+            <button type="button" class="chip" data-shape="hourglass">Hourglass</button>
+            <button type="button" class="chip" data-shape="pear">Pear</button>
+            <button type="button" class="chip" data-shape="broad">Broad Shoulders</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>3. Preferred Fit Feel</label>
+          <div class="segmented" id="fit-pref-seg" style="width:100%;justify-content:space-between;">
+            <button type="button" data-pref="snug" style="flex:1;">Snug / Tailored</button>
+            <button type="button" data-pref="regular" style="flex:1;">Regular / Balanced</button>
+            <button type="button" data-pref="relaxed" style="flex:1;">Relaxed / Oversized</button>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-4" style="flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-lg" id="save-profile-btn" style="flex:1;">Save to Active Body Profile</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="reset-measure-btn">Reset</button>
+        </div>
+        <p class="text-xs text-muted mt-3" style="margin-bottom:0;">
+          🔒 Privacy first: Your measurements are stored strictly inside your own browser using localStorage and never leave your device.
+        </p>
+      </div>
+
+      <!-- Live Silhouette + Result -->
+      <div class="sticky-box" style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card" style="background:var(--accent-soft);border-color:rgba(27,67,50,0.22);">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="pill pill-fit mb-2" style="background:#fff;">Instant Fit Recommendation</span>
+              <div style="font-family:var(--font-display);font-size:2.3rem;font-weight:700;color:var(--accent);line-height:1.05;" id="rec-size-big">Size M</div>
+              <p class="text-sm text-secondary mt-2 mb-0" id="rec-reason"></p>
+            </div>
+            <div class="fit-ring" id="rec-ring" style="width:74px;height:74px;">
+              <div class="fit-ring-inner" id="rec-pct" style="width:58px;height:58px;font-size:1rem;">95%</div>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4" style="flex-wrap:wrap;">
+            <a href="shop.html" class="btn btn-primary btn-sm" id="shop-rec-cta">Shop My Fit →</a>
+            <a href="body-profile.html" class="btn btn-secondary btn-sm">View All Profiles</a>
+          </div>
+        </div>
+
+        <div class="silhouette-stage">
+          <div class="text-xs fw-700 text-muted mb-2" style="text-transform:uppercase;letter-spacing:.08em;">Virtual Body Silhouette Preview</div>
+          <div id="silhouette-mount" style="width:100%;display:flex;justify-content:center;"></div>
+          <div class="text-xs text-muted mt-2">Hover or drag any measurement slider to highlight its zone</div>
+        </div>
+
+        <div class="card" style="padding:18px 20px;">
+          <h3 style="margin:0 0 12px;font-size:0.98rem;">Fit Ease Breakdown</h3>
+          <div id="ease-mount"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Size Chart Table -->
+    <section class="section" aria-label="Full garment size chart">
+      <div class="section-header" style="margin-bottom:16px;">
+        <div>
+          <h2 class="section-title" style="font-size:1.5rem;" id="chart-heading">Full Size Chart — Shirts, Tees &amp; Knitwear</h2>
+          <p class="section-subtitle">Your recommended row is highlighted automatically. All values convert instantly when you switch cm / in.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="size-chart-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("size-guide");
+
+    const activeProf = VerveFitStore.getActiveProfile();
+    const productId = VerveFitUI.getParam("id");
+    const linkedProduct = productId ? window.VERVE_DATA.products.find(x => x.id === productId) : null;
+
+    let chartType = VerveFitUI.getParam("type") || (linkedProduct ? linkedProduct.chartType : "tops");
+    let unit = VerveFitStore.getState().prefs.unit || "cm";
+    let activeZone = "";
+    let working = JSON.parse(JSON.stringify(activeProf));
+
+    if (linkedProduct) {
+      document.getElementById("shop-rec-cta").textContent = `Back to ${linkedProduct.name.split(" ").slice(-2).join(" ")} →`;
+      document.getElementById("shop-rec-cta").href = `product.html?id=${linkedProduct.id}`;
+    }
+
+    const fieldSpecs = [
+      { key: "height", label: "Height", min: 145, max: 205, step: 1, type: "len", tip: "Stand barefoot against a flat wall." },
+      { key: "weight", label: "Weight", min: 42, max: 125, step: 1, type: "wt", tip: "Helps refine shoulder & drape balance." },
+      { key: "chest", label: "Chest / Bust", min: 78, max: 128, step: 0.5, type: "len", tip: "Measure around the fullest part of chest." },
+      { key: "waist", label: "Waist", min: 60, max: 114, step: 0.5, type: "len", tip: "Measure at your natural narrowest waistline." },
+      { key: "hip", label: "Hips", min: 84, max: 132, step: 0.5, type: "len", tip: "Measure around the widest part of hips." },
+      { key: "shoulder", label: "Shoulder Width", min: 36, max: 55, step: 0.5, type: "len", tip: "Seam-to-seam across your upper back." }
+    ];
+
+    function displayValue(spec, cmVal) {
+      if (spec.type === "wt") return VerveFitSizing.formatWeight(cmVal, unit);
+      return VerveFitSizing.formatMeasure(cmVal, unit);
+    }
+
+    function buildSliders() {
+      const wrap = document.getElementById("slider-fields");
+      wrap.innerHTML = fieldSpecs.map(s => `
+        <div class="field" data-zone="${s.key}">
+          <label for="sl-${s.key}">
+            <span>${s.label}</span>
+            <strong class="text-accent" id="val-${s.key}">${displayValue(s, working[s.key])}</strong>
+          </label>
+          <input type="range" class="slider" id="sl-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${working[s.key]}">
+          <span class="hint">${s.tip}</span>
+        </div>`).join("");
+
+      fieldSpecs.forEach(s => {
+        const sl = document.getElementById("sl-" + s.key);
+        sl.oninput = () => {
+          working[s.key] = Number(sl.value);
+          activeZone = ["chest", "waist", "hip", "shoulder"].includes(s.key) ? s.key : "";
+          document.getElementById("val-" + s.key).textContent = displayValue(s, working[s.key]);
+          updateLive();
+        };
+        sl.onfocus = sl.onmouseenter = () => {
+          activeZone = ["chest", "waist", "hip", "shoulder"].includes(s.key) ? s.key : "";
+          updateLive();
+        };
+      });
+    }
+
+    function updateLive() {
+      const rec = VerveFitSizing.recommend(working, chartType, linkedProduct);
+      document.getElementById("rec-size-big").textContent = "Size " + rec.size;
+      document.getElementById("rec-pct").textContent = rec.confidence + "%";
+      document.getElementById("rec-ring").style.background = `conic-gradient(var(--accent) 0% ${rec.confidence}%, #CBDCD2 ${rec.confidence}% 100%)`;
+      document.getElementById("rec-reason").textContent = rec.reason;
+      document.getElementById("silhouette-mount").innerHTML = VerveFitSizing.renderSilhouetteSVG(working, { unit, activeZone });
+      document.getElementById("ease-mount").innerHTML = VerveFitUI.renderEaseMeterHTML(rec.zones);
+
+      // Update chart table
+      const chart = rec.chart;
+      document.getElementById("chart-heading").textContent = `Full Size Chart — ${chart.label}`;
+      const fmtR = (r) => unit === "in"
+        ? `${VerveFitSizing.cmToIn(r[0])}–${VerveFitSizing.cmToIn(r[1])} in`
+        : `${r[0]}–${r[1]} cm`;
+      const fmtW = (r) => unit === "in"
+        ? `${Math.round(VerveFitSizing.kgToLb(r[0]))}–${Math.round(VerveFitSizing.kgToLb(r[1]))} lb`
+        : `${r[0]}–${r[1]} kg`;
+
+      document.getElementById("size-chart-table").innerHTML = `
+        <thead>
+          <tr><th>Size</th><th>Chest / Bust</th><th>Waist</th><th>Hips</th><th>Shoulder</th><th>Height</th><th>Weight</th></tr>
+        </thead>
+        <tbody>
+          ${chart.sizes.map(row => `
+            <tr class="${row.size === rec.size ? 'matched-row' : ''}">
+              <td>${row.size}${row.size === rec.size ? ' · ★ Your Fit' : ''}</td>
+              <td>${fmtR(row.chest)}</td>
+              <td>${fmtR(row.waist)}</td>
+              <td>${fmtR(row.hip)}</td>
+              <td>${fmtR(row.shoulder)}</td>
+              <td>${fmtR(row.height)}</td>
+              <td>${fmtW(row.weight)}</td>
+            </tr>`).join("")}
+        </tbody>`;
+    }
+
+    function syncChips() {
+      document.querySelectorAll("#chart-type-chips .chip").forEach(b => b.classList.toggle("active", b.dataset.type === chartType));
+      document.querySelectorAll("#shape-chips .chip").forEach(b => b.classList.toggle("active", b.dataset.shape === (working.bodyShape || "straight")));
+      document.querySelectorAll("#fit-pref-seg button").forEach(b => b.classList.toggle("active", b.dataset.pref === (working.fitPref || "regular")));
+      document.getElementById("unit-cm").classList.toggle("active", unit === "cm");
+      document.getElementById("unit-in").classList.toggle("active", unit === "in");
+    }
+
+    document.querySelectorAll("#chart-type-chips .chip").forEach(b => {
+      b.onclick = () => { chartType = b.dataset.type; syncChips(); updateLive(); };
+    });
+    document.querySelectorAll("#shape-chips .chip").forEach(b => {
+      b.onclick = () => { working.bodyShape = b.dataset.shape; syncChips(); updateLive(); };
+    });
+    document.querySelectorAll("#fit-pref-seg button").forEach(b => {
+      b.onclick = () => { working.fitPref = b.dataset.pref; syncChips(); updateLive(); };
+    });
+
+    document.getElementById("unit-cm").onclick = () => { unit = "cm"; VerveFitStore.updatePrefs({ unit: "cm" }); buildSliders(); syncChips(); updateLive(); };
+    document.getElementById("unit-in").onclick = () => { unit = "in"; VerveFitStore.updatePrefs({ unit: "in" }); buildSliders(); syncChips(); updateLive(); };
+
+    document.getElementById("save-profile-btn").onclick = () => {
+      working.unit = unit;
+      VerveFitStore.saveProfile(working);
+      VerveFitUI.renderHeader("size-guide");
+      VerveFitUI.showToast(`Saved “${working.name}” — personalized sizes updated across store.`, "Shop Now", () => location.href = "shop.html");
+    };
+
+    document.getElementById("reset-measure-btn").onclick = () => {
+      working = JSON.parse(JSON.stringify(window.VERVE_DATA.defaultProfiles[0]));
+      activeZone = "";
+      buildSliders();
+      syncChips();
+      updateLive();
+      VerveFitUI.showToast("Measurements reset to default profile.");
+    };
+
+    buildSliders();
+    syncChips();
+    updateLive();
+  </script>
+</body>
+</html>

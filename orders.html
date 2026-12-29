@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders &amp; Size Exchanges — VerveFit</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span class="current">Orders &amp; Exchanges</span>
+    </nav>
+
+    <div class="section-header" style="margin-bottom:20px;">
+      <div>
+        <span class="eyebrow">Order Tracking</span>
+        <h1 class="section-title">Orders &amp; Size Exchanges</h1>
+        <p class="section-subtitle">Track deliveries and swap any item’s size free within 30 days with our Fit Guarantee.</p>
+      </div>
+      <div class="chip-row" id="order-filters">
+        <button type="button" class="chip active" data-st="all">All</button>
+        <button type="button" class="chip" data-st="Ordered">Ordered</button>
+        <button type="button" class="chip" data-st="Shipped">Shipped</button>
+        <button type="button" class="chip" data-st="Delivered">Delivered</button>
+      </div>
+    </div>
+
+    <div id="orders-mount" style="display:flex;flex-direction:column;gap:20px;"></div>
+  </main>
+
+  <!-- Exchange Size Modal -->
+  <div class="modal-backdrop" id="exchange-modal" role="dialog" aria-modal="true" aria-label="Request size exchange">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Request Free Size Exchange</h3>
+        <button type="button" class="icon-btn" id="close-ex-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="text-sm text-secondary" id="ex-item-desc"></p>
+      <div class="field">
+        <label for="ex-new-size">Choose New Size</label>
+        <select id="ex-new-size" class="input">
+          <option value="XS">XS</option><option value="S">S</option><option value="M">M</option>
+          <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ex-reason">Reason for Exchange</label>
+        <select id="ex-reason" class="input">
+          <option value="Feels slightly snug">Feels slightly snug</option>
+          <option value="Feels slightly loose">Feels slightly loose</option>
+          <option value="Prefer relaxed layering">Prefer relaxed layering</option>
+          <option value="Gift recipient needs another size">Gift recipient needs another size</option>
+        </select>
+      </div>
+      <div class="flex gap-3 mt-3">
+        <button type="button" class="btn btn-primary" id="confirm-ex-btn" style="flex:1;">Confirm Free Exchange</button>
+        <button type="button" class="btn btn-secondary" id="cancel-ex-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/sizing.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    VerveFitUI.init("orders");
+
+    let statusFilter = "all";
+    let exCtx = null;
+    const modal = document.getElementById("exchange-modal");
+
+    function render() {
+      const orders = VerveFitStore.getState().orders.filter(o => statusFilter === "all" || o.status === statusFilter);
+      const mount = document.getElementById("orders-mount");
+      if (!orders.length) {
+        mount.innerHTML = `<div class="empty-state"><h3>No orders in this category</h3><p>Switch status filters or place an order to see tracking details here.</p><a href="shop.html" class="btn btn-primary">Shop Collection</a></div>`;
+        return;
+      }
+
+      const steps = ["Ordered", "Packed", "Shipped", "Delivered"];
+      mount.innerHTML = orders.map(o => {
+        const pillClass = o.status === "Delivered" ? "pill-success" : o.status === "Shipped" ? "pill-info" : "pill-warning";
+        return `
+          <article class="card">
+            <div class="flex justify-between items-center gap-3 mb-4" style="flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border);">
+              <div>
+                <div class="flex items-center gap-2">
+                  <strong style="font-size:1.08rem;">Order ${o.id}</strong>
+                  <span class="pill ${pillClass}">${o.status}</span>
+                </div>
+                <div class="text-xs text-muted mt-1">Placed ${o.date} · ${o.deliveryMethod || "Standard Delivery"} · ${o.address}</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="text-xs text-muted">Order Total</span>
+                <div class="fw-700" style="font-size:1.18rem;">$${o.total}</div>
+              </div>
+            </div>
+
+            <!-- Tracking Progress -->
+            <div class="stepper" style="margin-bottom:20px;">
+              ${steps.map((st, idx) => {
+                const sNum = idx + 1;
+                const cls = sNum < o.step ? "done" : sNum === o.step ? "active" : "";
+                return `${idx > 0 ? `<div class="stepper-line ${sNum <= o.step ? 'done' : ''}"></div>` : ''}
+                        <div class="stepper-item ${cls}"><span class="stepper-dot">${sNum < o.step ? '✓' : sNum}</span>${st}</div>`;
+              }).join("")}
+            </div>
+
+            <!-- Items -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${o.items.map(item => `
+                <div class="flex items-center gap-3" style="flex-wrap:wrap;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
+                  <img src="${item.image}" alt="${item.name}" style="width:58px;height:74px;object-fit:cover;border-radius:8px;">
+                  <div style="flex:1;min-width:180px;">
+                    <a href="product.html?id=${item.productId}" class="fw-600 text-sm">${item.name}</a>
+                    <div class="text-xs text-muted">${item.color} · Size <strong>${item.size}</strong> × ${item.qty} · $${item.price}</div>
+                    <div class="flex gap-2 mt-2" style="flex-wrap:wrap;">
+                      <span class="pill pill-fit">${item.fitScore}% Fit Match</span>
+                      ${item.exchangeNote ? `<span class="pill pill-info">${item.exchangeNote}</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" class="btn btn-soft btn-sm" data-ex='${JSON.stringify({ orderId: o.id, productId: item.productId, name: item.name, size: item.size })}'>
+                      ${VerveFitUI.ICONS.refresh} Exchange Size
+                    </button>
+                    <a href="product.html?id=${item.productId}" class="btn btn-secondary btn-sm">Buy Again</a>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </article>`;
+      }).join("");
+
+      mount.querySelectorAll("[data-ex]").forEach(btn => {
+        btn.onclick = () => {
+          exCtx = JSON.parse(btn.dataset.ex);
+          document.getElementById("ex-item-desc").innerHTML = `Swap <strong>${exCtx.name}</strong> from your current size <strong>${exCtx.size}</strong>. Shipping is free both ways.`;
+          const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+          const curIdx = sizes.indexOf(exCtx.size);
+          document.getElementById("ex-new-size").value = sizes[Math.min(sizes.length - 1, curIdx + 1)];
+          modal.classList.add("open");
+        };
+      });
+    }
+
+    document.querySelectorAll("#order-filters .chip").forEach(b => {
+      b.onclick = () => {
+        statusFilter = b.dataset.st;
+        document.querySelectorAll("#order-filters .chip").forEach(x => x.classList.toggle("active", x === b));
+        render();
+      };
+    });
+
+    document.getElementById("close-ex-btn").onclick = () => modal.classList.remove("open");
+    document.getElementById("cancel-ex-btn").onclick = () => modal.classList.remove("open");
+    document.getElementById("confirm-ex-btn").onclick = () => {
+      if (!exCtx) return;
+      const newSize = document.getElementById("ex-new-size").value;
+      const reason = document.getElementById("ex-reason").value;
+      VerveFitStore.requestExchange(exCtx.orderId, exCtx.productId, exCtx.size, newSize, reason);
+      modal.classList.remove("open");
+      render();
+      VerveFitUI.showToast(`Free exchange confirmed (${exCtx.size} → ${newSize}). Prepaid label emailed.`);
+    };
+
+    render();
+  </script>
+</body>
+</html>
